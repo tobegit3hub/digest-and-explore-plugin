@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digest and Explore</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <div id="app">
+    <div id="header">
+      <h1>Digest & Explore</h1>
+      <button id="settings-btn" title="Settings">&#9881;</button>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="page-content-bar" class="hidden">
+      <span id="page-content-label">Page content attached</span>
+      <button id="page-content-remove" title="Remove page content">&times;</button>
+    </div>
+
+    <div id="input-area">
+      <button id="attach-page-btn" title="Attach current page content">&#128196;</button>
+      <textarea id="user-input" placeholder="Type your question..." rows="1"></textarea>
+      <button id="send-btn" title="Send">&#9654;</button>
+    </div>
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>
