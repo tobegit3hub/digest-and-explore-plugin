@@ -3,6 +3,7 @@
   let resizeHandle = null;
   let sidebarWidth = 20; // percentage of viewport width
   let messageListener = null;
+  let isPinned = true;
   const MIN_WIDTH_PCT = 10;
   const MAX_WIDTH_PCT = 50;
 
@@ -28,11 +29,11 @@
       width: 4px;
       height: 100%;
       cursor: col-resize;
-      background: #e0e0e0;
+      background: #e8e2d9;
       flex-shrink: 0;
     `;
     resizeHandle.addEventListener("mouseenter", () => {
-      resizeHandle.style.background = "#4a90d9";
+      resizeHandle.style.background = "#d4a574";
     });
     resizeHandle.addEventListener("mouseleave", () => {
       if (!isResizing) resizeHandle.style.background = "#e0e0e0";
@@ -46,15 +47,17 @@
       flex: 1;
       height: 100%;
       border: none;
-      background: #fff;
+      background: #faf7f2;
     `;
 
     container.appendChild(resizeHandle);
     container.appendChild(sidebarFrame);
     document.body.appendChild(container);
 
-    // Shrink page content
-    document.body.style.marginRight = `${sidebarWidth}%`;
+    // Shrink page content when pinned
+    if (isPinned) {
+      document.body.style.marginRight = `${sidebarWidth}%`;
+    }
 
     setupResize(container);
     setupMessaging();
@@ -99,7 +102,9 @@
         newWidthPct = Math.max(MIN_WIDTH_PCT, Math.min(MAX_WIDTH_PCT, newWidthPct));
         sidebarWidth = newWidthPct;
         container.style.width = `${newWidthPct}%`;
-        document.body.style.marginRight = `${newWidthPct}%`;
+        if (isPinned) {
+          document.body.style.marginRight = `${newWidthPct}%`;
+        }
       };
 
       const onMouseUp = () => {
@@ -137,13 +142,24 @@
     window.addEventListener("message", messageListener);
   }
 
-  // Listen for toggle from background
+  // Listen for messages from background
   chrome.runtime.onMessage.addListener((message) => {
     if (message.action === "toggleSidebar") {
       if (sidebarFrame) {
         removeSidebar();
       } else {
         createSidebar();
+      }
+    }
+    if (message.action === "closeSidebar") {
+      removeSidebar();
+    }
+    if (message.action === "pinSidebar") {
+      isPinned = message.pinned;
+      if (isPinned) {
+        document.body.style.marginRight = `${sidebarWidth}%`;
+      } else {
+        document.body.style.marginRight = "";
       }
     }
   });

@@ -4,6 +4,8 @@
   const sendBtn = document.getElementById("send-btn");
   const attachPageBtn = document.getElementById("attach-page-btn");
   const settingsBtn = document.getElementById("settings-btn");
+  const pinBtn = document.getElementById("pin-btn");
+  const closeBtn = document.getElementById("close-btn");
   const pageContentBar = document.getElementById("page-content-bar");
   const pageContentRemove = document.getElementById("page-content-remove");
 
@@ -57,6 +59,18 @@
   // Settings button
   settingsBtn.addEventListener("click", () => {
     chrome.runtime.sendMessage({ action: "openOptions" });
+  });
+
+  // Pin button — starts pinned (active) by default
+  pinBtn.classList.add("active");
+  pinBtn.addEventListener("click", () => {
+    pinBtn.classList.toggle("active");
+    chrome.runtime.sendMessage({ action: "pinSidebar", pinned: pinBtn.classList.contains("active") });
+  });
+
+  // Close button
+  closeBtn.addEventListener("click", () => {
+    chrome.runtime.sendMessage({ action: "closeSidebar" });
   });
 
   // Build the final user prompt
