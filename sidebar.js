@@ -12,6 +12,7 @@
   const settingsBaseUrl = document.getElementById("settings-base-url");
   const settingsAuthToken = document.getElementById("settings-auth-token");
   const settingsModel = document.getElementById("settings-model");
+  const settingsLanguage = document.getElementById("settings-language");
   const settingsSaveBtn = document.getElementById("settings-save-btn");
   const settingsStatus = document.getElementById("settings-status");
 
@@ -69,11 +70,12 @@
     if (!isHidden) {
       // Load current values when opening
       chrome.storage.sync.get(
-        { baseUrl: "https://api.anthropic.com", authToken: "", model: "claude-sonnet-4-20250514" },
+        { baseUrl: "https://api.anthropic.com", authToken: "", model: "claude-sonnet-4-20250514", language: "" },
         (items) => {
           settingsBaseUrl.value = items.baseUrl;
           settingsAuthToken.value = items.authToken;
           settingsModel.value = items.model;
+          settingsLanguage.value = items.language;
         }
       );
     }
@@ -85,6 +87,7 @@
     const baseUrl = settingsBaseUrl.value.trim() || "https://api.anthropic.com";
     const authToken = settingsAuthToken.value.trim();
     const model = settingsModel.value.trim() || "claude-sonnet-4-20250514";
+    const language = settingsLanguage.value;
 
     if (!authToken) {
       settingsStatus.textContent = "API key is required.";
@@ -92,7 +95,7 @@
       return;
     }
 
-    chrome.storage.sync.set({ baseUrl, authToken, model }, () => {
+    chrome.storage.sync.set({ baseUrl, authToken, model, language }, () => {
       settingsStatus.style.color = "#6b5e4f";
       settingsStatus.textContent = "Saved!";
       setTimeout(() => { settingsStatus.textContent = ""; }, 2000);
@@ -181,7 +184,7 @@ ${attachedPageContent.content}`;
   async function getConfig() {
     return new Promise((resolve, reject) => {
       chrome.storage.sync.get(
-        { baseUrl: "https://api.anthropic.com", authToken: "", model: "claude-sonnet-4-20250514" },
+        { baseUrl: "https://api.anthropic.com", authToken: "", model: "claude-sonnet-4-20250514", language: "" },
         (items) => {
           if (chrome.runtime.lastError) {
             reject(new Error(chrome.runtime.lastError.message));
@@ -207,6 +210,7 @@ ${attachedPageContent.content}`;
       body: JSON.stringify({
         model: config.model,
         max_tokens: 4096,
+        ...(config.language ? { system: `Reply in ${config.language}` } : {}),
         messages: conversationHistory,
         stream: true
       })

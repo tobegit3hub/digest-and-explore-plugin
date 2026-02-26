@@ -104,8 +104,21 @@ body {
   outline: none;
 }
 
-.settings-field input:focus {
+.settings-field input:focus,
+.settings-field select:focus {
   border-color: #d4a574;
+}
+
+.settings-field select {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #ddd6c9;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fff;
+  color: #333;
+  outline: none;
 }
 
 #settings-actions {
