@@ -8,6 +8,12 @@
   const closeBtn = document.getElementById("close-btn");
   const pageContentBar = document.getElementById("page-content-bar");
   const pageContentRemove = document.getElementById("page-content-remove");
+  const settingsPanel = document.getElementById("settings-panel");
+  const settingsBaseUrl = document.getElementById("settings-base-url");
+  const settingsAuthToken = document.getElementById("settings-auth-token");
+  const settingsModel = document.getElementById("settings-model");
+  const settingsSaveBtn = document.getElementById("settings-save-btn");
+  const settingsStatus = document.getElementById("settings-status");
 
   let conversationHistory = [];
   let attachedPageContent = null;
@@ -56,21 +62,53 @@
     attachPageBtn.classList.remove("active");
   }
 
-  // Settings button
+  // Settings button — toggle inline panel
   settingsBtn.addEventListener("click", () => {
-    chrome.runtime.sendMessage({ action: "openOptions" });
+    const isHidden = settingsPanel.classList.toggle("hidden");
+    settingsBtn.classList.toggle("active", !isHidden);
+    if (!isHidden) {
+      // Load current values when opening
+      chrome.storage.sync.get(
+        { baseUrl: "https://api.anthropic.com", authToken: "", model: "claude-sonnet-4-20250514" },
+        (items) => {
+          settingsBaseUrl.value = items.baseUrl;
+          settingsAuthToken.value = items.authToken;
+          settingsModel.value = items.model;
+        }
+      );
+    }
+    settingsStatus.textContent = "";
+  });
+
+  // Save settings
+  settingsSaveBtn.addEventListener("click", () => {
+    const baseUrl = settingsBaseUrl.value.trim() || "https://api.anthropic.com";
+    const authToken = settingsAuthToken.value.trim();
+    const model = settingsModel.value.trim() || "claude-sonnet-4-20250514";
+
+    if (!authToken) {
+      settingsStatus.textContent = "API key is required.";
+      settingsStatus.style.color = "#c33";
+      return;
+    }
+
+    chrome.storage.sync.set({ baseUrl, authToken, model }, () => {
+      settingsStatus.style.color = "#6b5e4f";
+      settingsStatus.textContent = "Saved!";
+      setTimeout(() => { settingsStatus.textContent = ""; }, 2000);
+    });
   });
 
   // Pin button — starts pinned (active) by default
   pinBtn.classList.add("active");
   pinBtn.addEventListener("click", () => {
     pinBtn.classList.toggle("active");
-    chrome.runtime.sendMessage({ action: "pinSidebar", pinned: pinBtn.classList.contains("active") });
+    window.parent.postMessage({ type: "pinSidebar", pinned: pinBtn.classList.contains("active") }, "*");
   });
 
   // Close button
   closeBtn.addEventListener("click", () => {
-    chrome.runtime.sendMessage({ action: "closeSidebar" });
+    window.parent.postMessage({ type: "closeSidebar" }, "*");
   });
 
   // Build the final user prompt

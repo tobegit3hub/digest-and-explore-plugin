@@ -1,11 +1,11 @@
 (() => {
   let sidebarFrame = null;
   let resizeHandle = null;
-  let sidebarWidth = 20; // percentage of viewport width
+  let sidebarWidth = 30; // percentage of viewport width
   let messageListener = null;
   let isPinned = true;
   const MIN_WIDTH_PCT = 10;
-  const MAX_WIDTH_PCT = 50;
+  const MAX_WIDTH_PCT = 80;
 
   function createSidebar() {
     // Container for resize handle + iframe
@@ -138,6 +138,17 @@
           }
         }, "*");
       }
+      if (event.data && event.data.type === "pinSidebar") {
+        isPinned = event.data.pinned;
+        if (isPinned) {
+          document.body.style.marginRight = `${sidebarWidth}%`;
+        } else {
+          document.body.style.marginRight = "";
+        }
+      }
+      if (event.data && event.data.type === "closeSidebar") {
+        removeSidebar();
+      }
     };
     window.addEventListener("message", messageListener);
   }
@@ -149,17 +160,6 @@
         removeSidebar();
       } else {
         createSidebar();
-      }
-    }
-    if (message.action === "closeSidebar") {
-      removeSidebar();
-    }
-    if (message.action === "pinSidebar") {
-      isPinned = message.pinned;
-      if (isPinned) {
-        document.body.style.marginRight = `${sidebarWidth}%`;
-      } else {
-        document.body.style.marginRight = "";
       }
     }
   });

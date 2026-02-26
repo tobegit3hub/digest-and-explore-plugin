@@ -26,6 +26,25 @@
       </div>
     </div>
 
+    <div id="settings-panel" class="hidden">
+      <div class="settings-field">
+        <label for="settings-base-url">Base URL</label>
+        <input type="url" id="settings-base-url" placeholder="https://api.anthropic.com">
+      </div>
+      <div class="settings-field">
+        <label for="settings-auth-token">API Key</label>
+        <input type="password" id="settings-auth-token" placeholder="sk-ant-...">
+      </div>
+      <div class="settings-field">
+        <label for="settings-model">Model</label>
+        <input type="text" id="settings-model" placeholder="claude-sonnet-4-20250514">
+      </div>
+      <div id="settings-actions">
+        <button id="settings-save-btn">Save</button>
+        <span id="settings-status"></span>
+      </div>
+    </div>
+
     <div id="messages"></div>
 
     <div id="page-content-bar" class="hidden">
